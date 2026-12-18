@@ -13,7 +13,8 @@ import {
   BarChart2,
   Image,
   Clock,
-  ShieldCheck
+  ShieldCheck,
+  Download
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -256,9 +257,18 @@ export default function BasePaperComparison() {
 
         {/* Graph 1: Learning Curves */}
         <div className="glass-card p-6">
-          <h4 className="text-lg font-semibold text-gray-200 mb-2 flex items-center gap-2">
-            <Activity className="text-primary" size={20} /> Figure 1: Learning Curves (Validation Loss across Epochs)
-          </h4>
+          <div className="flex flex-wrap justify-between items-center gap-2 mb-2">
+            <h4 className="text-lg font-semibold text-gray-200 flex items-center gap-2">
+              <Activity className="text-primary" size={20} /> Figure 1: Learning Curves (Validation Loss across Epochs)
+            </h4>
+            <a
+              href="/charts/base_paper_vs_improved_learning_curves.png"
+              download="base_paper_vs_improved_learning_curves.png"
+              className="flex items-center gap-1.5 text-xs font-medium bg-card hover:bg-card/80 border border-border/60 text-gray-300 hover:text-white px-3 py-1.5 rounded-lg transition-all"
+            >
+              <Download size={14} /> Download PNG
+            </a>
+          </div>
           <p className="text-sm text-gray-400 mb-4">
             Demonstrates model convergence during training. The Filter-KD Bi-LSTM student achieves lower loss than standard Bi-LSTM baseline, while our Improved TCN + Attention Ensemble achieves superior loss minimization and faster convergence.
           </p>
@@ -276,9 +286,18 @@ export default function BasePaperComparison() {
 
         {/* Graph 2: Predictions Overlay */}
         <div className="glass-card p-6">
-          <h4 className="text-lg font-semibold text-gray-200 mb-2 flex items-center gap-2">
-            <Zap className="text-amber-400" size={20} /> Figure 2: Workload Prediction Overlay (Actual vs Base Paper vs Improved Model)
-          </h4>
+          <div className="flex flex-wrap justify-between items-center gap-2 mb-2">
+            <h4 className="text-lg font-semibold text-gray-200 flex items-center gap-2">
+              <Zap className="text-amber-400" size={20} /> Figure 2: Workload Prediction Overlay (Actual vs Base Paper vs Improved Model)
+            </h4>
+            <a
+              href="/charts/base_paper_vs_improved_predictions.png"
+              download="base_paper_vs_improved_predictions.png"
+              className="flex items-center gap-1.5 text-xs font-medium bg-card hover:bg-card/80 border border-border/60 text-gray-300 hover:text-white px-3 py-1.5 rounded-lg transition-all"
+            >
+              <Download size={14} /> Download PNG
+            </a>
+          </div>
           <p className="text-sm text-gray-400 mb-4">
             Time-series comparison over sample test indices. Notice how the TCN + Attention model closely tracks rapid CPU spikes and fluctuations compared to the Bi-LSTM variants, eliminating temporal lag.
           </p>
@@ -467,17 +486,55 @@ export default function BasePaperComparison() {
             </div>
           )}
 
-          {/* VIEW 4: Static PNG View */}
+          {/* VIEW 4: Static PNG View (3 Separate Downloadable Charts) */}
           {chartView === 'static_image' && (
-            <div className="bg-black/30 p-2 rounded-lg border border-border/40 flex justify-center">
-              <img
-                src="/charts/base_paper_vs_improved_metrics.png"
-                alt="Bar Charts Comparison"
-                className="max-w-full h-auto rounded shadow-lg"
-                onError={(e) => {
-                  e.target.style.display = 'none';
-                }}
-              />
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {[
+                {
+                  title: '3a. Prediction Error (MSE)',
+                  src: '/charts/base_paper_vs_improved_mse.png',
+                  filename: 'base_paper_vs_improved_mse.png',
+                  alt: 'Prediction Error MSE Bar Chart'
+                },
+                {
+                  title: '3b. Inference Latency (ms)',
+                  src: '/charts/base_paper_vs_improved_latency.png',
+                  filename: 'base_paper_vs_improved_latency.png',
+                  alt: 'Inference Latency Bar Chart'
+                },
+                {
+                  title: '3c. Model Memory Size (MB)',
+                  src: '/charts/base_paper_vs_improved_memory.png',
+                  filename: 'base_paper_vs_improved_memory.png',
+                  alt: 'Model Memory Size Bar Chart'
+                }
+              ].map((chart) => (
+                <div
+                  key={chart.filename}
+                  className="bg-black/30 p-4 rounded-xl border border-border/40 flex flex-col gap-3 justify-between"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-gray-200">{chart.title}</span>
+                    <a
+                      href={chart.src}
+                      download={chart.filename}
+                      className="flex items-center gap-1.5 text-xs font-medium bg-primary/20 hover:bg-primary/35 border border-primary/40 text-primary hover:text-white px-2.5 py-1 rounded-lg transition-all"
+                    >
+                      <Download size={13} /> Download PNG
+                    </a>
+                  </div>
+                  <div className="flex justify-center bg-white rounded-lg p-1.5 overflow-hidden">
+                    <img
+                      src={chart.src}
+                      alt={chart.alt}
+                      className="w-full h-auto rounded"
+                      onError={(e) => {
+                        e.target.style.display = 'none';
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>

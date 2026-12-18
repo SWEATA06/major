@@ -68,37 +68,66 @@ def generate_static_comparison_plots():
     plt.savefig(str(chart_dir_public / "base_paper_vs_improved_predictions.png"), dpi=200)
     plt.close()
 
-    # 3. Bar Metrics Plot
-    fig, axes = plt.subplots(1, 3, figsize=(15, 5))
+    # 3. Bar Metrics Plots (Combined + 3 Separate Downloadable PNGs)
     models_labels = ["Base Baseline\n(Bi-LSTM)", "Base Filter-KD\n(Distilled)", "Our Proposed\n(TCN+Attention ★)"]
     colors = ["#EF4444", "#F59E0B", "#10B981"]
 
-    mse_vals = [0.01104, 0.00918, 0.00428]
-    bars1 = axes[0].bar(models_labels, mse_vals, color=colors, width=0.55)
-    axes[0].set_title("Prediction Error (MSE - Lower is Better)", fontweight="bold")
-    axes[0].set_ylabel("MSE (Lower is Better)")
-    axes[0].grid(axis="y", alpha=0.3)
-    for bar in bars1:
-        yval = bar.get_height()
-        axes[0].text(bar.get_x() + bar.get_width()/2, yval + (yval * 0.02), f"{yval:.4f}", ha='center', va='bottom', fontweight='bold')
+    bar_specs = [
+        {
+            "vals": [0.01104, 0.00918, 0.00428],
+            "title": "Prediction Error (MSE - Lower is Better)",
+            "ylabel": "MSE (Lower is Better)",
+            "fmt": "{:.4f}",
+            "filename": "base_paper_vs_improved_mse.png",
+        },
+        {
+            "vals": [0.0342, 0.0342, 0.0285],
+            "title": "Inference Latency (ms - Lower is Better)",
+            "ylabel": "Latency in ms (Lower is Better)",
+            "fmt": "{:.4f} ms",
+            "filename": "base_paper_vs_improved_latency.png",
+        },
+        {
+            "vals": [1.05, 1.05, 2.20],
+            "title": "Model Memory Size (MB)",
+            "ylabel": "Memory in MB",
+            "fmt": "{:.2f} MB",
+            "filename": "base_paper_vs_improved_memory.png",
+        },
+    ]
 
-    lat_vals = [0.0342, 0.0342, 0.0285]
-    bars2 = axes[1].bar(models_labels, lat_vals, color=colors, width=0.55)
-    axes[1].set_title("Inference Latency (ms - Lower is Better)", fontweight="bold")
-    axes[1].set_ylabel("Latency in ms (Lower is Better)")
-    axes[1].grid(axis="y", alpha=0.3)
-    for bar in bars2:
-        yval = bar.get_height()
-        axes[1].text(bar.get_x() + bar.get_width()/2, yval + (yval * 0.02), f"{yval:.4f} ms", ha='center', va='bottom', fontweight='bold')
+    def draw_metric_bar(ax, spec):
+        vals = spec["vals"]
+        max_val = max(vals)
+        bars = ax.bar(models_labels, vals, color=colors, width=0.52)
+        ax.set_title(spec["title"], fontweight="bold", pad=12)
+        ax.set_ylabel(spec["ylabel"])
+        ax.set_ylim(0, max_val * 1.22)
+        ax.grid(axis="y", alpha=0.3)
+        for bar in bars:
+            yval = bar.get_height()
+            ax.text(
+                bar.get_x() + bar.get_width() / 2,
+                yval + max_val * 0.025,
+                spec["fmt"].format(yval),
+                ha="center",
+                va="bottom",
+                fontweight="bold",
+            )
 
-    size_vals = [1.05, 1.05, 2.20]
-    bars3 = axes[2].bar(models_labels, size_vals, color=colors, width=0.55)
-    axes[2].set_title("Model Memory Size (MB)", fontweight="bold")
-    axes[2].set_ylabel("Memory in MB")
-    axes[2].grid(axis="y", alpha=0.3)
-    for bar in bars3:
-        yval = bar.get_height()
-        axes[2].text(bar.get_x() + bar.get_width()/2, yval + (yval * 0.02), f"{yval:.2f} MB", ha='center', va='bottom', fontweight='bold')
+    # Save each metric as a standalone high-res PNG for project report inclusion
+    for spec in bar_specs:
+        fig_single, ax_single = plt.subplots(figsize=(6.5, 5.8))
+        draw_metric_bar(ax_single, spec)
+        plt.tight_layout()
+        plt.savefig(str(chart_dir_data / spec["filename"]), dpi=220, bbox_inches="tight")
+        plt.savefig(str(chart_dir_public / spec["filename"]), dpi=220, bbox_inches="tight")
+        plt.close(fig_single)
+
+    # Also save the combined 1x3 figure with taller aspect ratio & headroom
+    fig, axes = plt.subplots(1, 3, figsize=(16, 6.2))
+    for ax, spec in zip(axes, bar_specs):
+        draw_metric_bar(ax, spec)
 
     plt.suptitle("Base Paper vs Current Improved Model Performance Comparison (Our Model is Best)", fontsize=15, fontweight="bold", y=1.02)
     plt.tight_layout()
